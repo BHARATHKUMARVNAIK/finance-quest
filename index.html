@@ -1,0 +1,90 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Finance Quest — Demo</title>
+<style>
+  body{font-family:system-ui,Segoe UI,Roboto,Arial;padding:16px;max-width:720px;margin:auto;background:#f6f8fb}
+  .card{background:#fff;border-radius:10px;padding:16px;box-shadow:0 6px 14px rgba(20,30,60,0.08);margin-bottom:12px}
+  button{padding:10px 14px;border-radius:8px;border:0;background:#2b6ef6;color:#fff}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .badge{display:inline-block;padding:6px 8px;border-radius:999px;background:#eaf4ff;color:#034ea2;font-weight:700}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+  <h1>Finance Quest — Budgeting Demo</h1>
+  <div id="app">
+    <div id="intro" class="card">
+      <p>You have <strong>₹30,000</strong> monthly. Rent ₹12,000; groceries ₹6,000. How much will you put into savings this month?</p>
+      <div class="row">
+        <button data-save="2000">₹2,000</button>
+        <button data-save="3000">₹3,000</button>
+        <button data-save="6000">₹6,000</button>
+        <button data-save="0">₹0</button>
+      </div>
+    </div>
+
+    <div id="result" class="card hidden">
+      <h3>Result</h3>
+      <p id="resultText"></p>
+      <p>Points: <span id="points">0</span></p>
+      <div id="badgesArea"></div>
+      <div style="margin-top:10px">
+        <button id="retry">Try Again</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+const buttons = document.querySelectorAll('#intro button');
+const result = document.getElementById('result');
+const resultText = document.getElementById('resultText');
+const pointsEl = document.getElementById('points');
+const badgesArea = document.getElementById('badgesArea');
+const retry = document.getElementById('retry');
+
+let points = Number(localStorage.getItem('fq_points')||0);
+updateUI();
+
+buttons.forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const s = Number(btn.dataset.save);
+    // simple scoring rule:
+    // recommended save >= 3000 gives +100, >=2000 gives +50, 0 gives -20
+    let earned = 0;
+    if(s>=3000) { earned = 100; resultText.textContent = `Great! Putting aside ₹${s} builds habit. Emergency fund improves.`; }
+    else if(s>=2000) { earned = 50; resultText.textContent = `Not bad —₹${s} is a start. Try to increase over time.`; }
+    else if(s===0) { earned = -20; resultText.textContent = `Skipping savings adds risk. Try small automatic transfers.`; }
+    points += earned;
+    localStorage.setItem('fq_points', points);
+    // unlock badge at 300 points total (example)
+    if(points >= 300) localStorage.setItem('fq_badge_budget','true');
+    updateUI();
+    document.getElementById('intro').classList.add('hidden');
+    result.classList.remove('hidden');
+  })
+})
+
+retry.addEventListener('click', ()=>{
+  document.getElementById('intro').classList.remove('hidden');
+  result.classList.add('hidden');
+})
+
+function updateUI(){
+  pointsEl.textContent = points;
+  badgesArea.innerHTML = '';
+  if(localStorage.getItem('fq_badge_budget')==='true'){
+    const b = document.createElement('span');
+    b.className = 'badge';
+    b.textContent = 'Budget Boss';
+    badgesArea.appendChild(b);
+  } else {
+    badgesArea.innerHTML = '<small>No badges yet — earn 300 points to unlock Budget Boss.</small>';
+  }
+}
+</script>
+</body>
+</html>
